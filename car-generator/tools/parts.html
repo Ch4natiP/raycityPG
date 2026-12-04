@@ -321,6 +321,108 @@ window.badge1mIcon = async (size) => {
   return cv.toDataURL('image/png');
 };
 
+// ===== ชุด "Merry Xmas" — โทนแดง + เขียว + ทอง, ข้อความ RAYCITY PG / MERRY XMAS =====
+const XR = ['#e8283f', '#8c0a1f'], XRHI = '#ff7585', XG = ['#1d9e52', '#0a5e2c'], XGHI = '#7fe0a0', GOLDC = ['#ffe08a', '#c9962c'], SNOWW = '#f7fbff', XDARK = '#15060a';
+function xRed(c, x, y, w, h) { const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, XRHI); g.addColorStop(0.5, XR[0]); g.addColorStop(1, XR[1]); c.fillStyle = g; c.fillRect(x, y, w, h); }
+function xGreen(c, x, y, w, h) { const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, XGHI); g.addColorStop(0.5, XG[0]); g.addColorStop(1, XG[1]); c.fillStyle = g; c.fillRect(x, y, w, h); }
+function xGold(c, x, y, w, h) { const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, GOLDHI); g.addColorStop(0.5, GOLDC[0]); g.addColorStop(1, GOLDC[1]); c.fillStyle = g; c.fillRect(x, y, w, h); }
+// a five-point star centred on (cx, cy)
+function star(c, cx, cy, R, r, col) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R; c.lineTo(cx + rad * Math.cos(a), cy + rad * Math.sin(a)); } c.closePath(); c.fillStyle = col; c.fill(); }
+// star badge: red rounded tile with a gold star (for the plate and the icon)
+function badgeXmas(c, x, y, s) {
+  c.save(); rr(c, x, y, s, s, s * 0.18); c.clip(); xRed(c, x, y, s, s); c.restore();
+  c.strokeStyle = GOLDHI; c.lineWidth = s * 0.05; rr(c, x + s * 0.05, y + s * 0.05, s * 0.9, s * 0.9, s * 0.14); c.stroke();
+  star(c, x + s / 2, y + s * 0.52, s * 0.36, s * 0.15, GOLDC[0]);
+}
+// plate 256 × 128: green field, red bottom band, gold frame and screws, star badge, RAYCITY PG / MERRY XMAS
+function plateXmas(c, W, H) {
+  c.save(); c.scale(W / 256, H / 128);
+  c.fillStyle = '#ffffff'; rr(c, 0, 0, 256, 128, 14); c.fill();
+  c.save(); rr(c, 5, 5, 246, 118, 11); c.clip(); xGreen(c, 0, 0, 256, 128); xRed(c, 0, 100, 256, 28); c.restore();
+  c.lineWidth = 3; c.strokeStyle = GOLDHI; rr(c, 11, 11, 234, 106, 8); c.stroke();
+  c.lineWidth = 1.5; c.strokeStyle = GOLDC[0]; rr(c, 15, 15, 226, 98, 6); c.stroke();
+  for (const [x, y] of [[20, 20], [236, 20], [20, 108], [236, 108]]) {
+    const g = c.createRadialGradient(x - 1.5, y - 1.5, 0.5, x, y, 5); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#c9a25a');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill();
+  }
+  badgeXmas(c, 28, 30, 68);
+  text(c, 'RAYCITY PG', 170, 52, 34, 900, 150, WHITE, { stroke: [XDARK, 4] });
+  c.fillStyle = GOLDHI; c.fillRect(108, 72, 124, 3);
+  text(c, 'MERRY XMAS', 170, 96, 27, 900, 146, GOLDHI, { italic: true, stroke: [XDARK, 4] });
+  c.restore();
+}
+// TE37 for the Christmas set: green spokes, gold centre cap and lip, red caliper strip with RAYCITY PG, XMAS on the barrel,
+// MERRY XMAS round the tyre (same regions as the 1-month wheel)
+function te37Xmas(c, W, H) {
+  const d = c.getImageData(0, 0, W, H); const p = d.data; const B = [28, 150, 76];
+  const inFace = (x, y) => x < 112 && y >= 108 && y < 232; const inBand = (x, y) => y >= 145 && y < 213 && x >= 100;
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    const x = px * 256 / W, y = py * 256 / H;
+    const q = (py * W + px) * 4; const r = p[q], g = p[q + 1], b = p[q + 2]; const lum = 0.3 * r + 0.59 * g + 0.11 * b; const sat = Math.max(r, g, b) - Math.min(r, g, b);
+    if (Math.hypot(x - 179, y - 133) < 10 && lum > 120) { const k = lum / 255; p[q] = 255 * k; p[q + 1] = 215 * k; p[q + 2] = 140 * k; continue; } // gold centre cap
+    if ((inFace(x, y) || inBand(x, y)) && sat < 40 && lum > 70) {
+      const k = Math.min(1.28, lum / 195); const hi = Math.max(0, (lum - 235) / 20) * 0.3;
+      for (let j = 0; j < 3; j++) p[q + j] = Math.min(255, B[j] * k + (255 - B[j] * k) * hi);
+    }
+    if (x >= 112 && x < 250 && y >= 212 && y < 243 && lum > 30) { p[q] = 12; p[q + 1] = 40; p[q + 2] = 20; } // deep green tyre band
+  }
+  c.putImageData(d, 0, 0); c.save(); c.scale(W / 256, H / 256);
+  c.fillStyle = '#0c3a1c'; c.fillRect(118, 156, 66, 28);
+  text(c, 'XMAS', 151, 171, 22, 900, 60, GOLDHI, { italic: true, stroke: [XDARK, 3] });
+  xGold(c, 185, 243, 31, 13); c.fillStyle = GOLDHI; c.fillRect(185, 248.5, 31, 1.6);
+  xRed(c, 195, 0, 61, 145);
+  text(c, 'RAYCITY PG', 226, 72, 34, 900, 132, WHITE, { rot: -Math.PI / 2, stroke: [XDARK, 3] });
+  const s = 'MERRY XMAS'; const cx = 186, cy = 420, R = 196; c.font = FONT(800, 16); c.fillStyle = GOLDHI; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  const ws = [...s].map((ch) => c.measureText(ch).width + 0.6); const tot = ws.reduce((a, b) => a + b, 0); let a = -Math.PI / 2 - tot / 2 / R;
+  for (let i = 0; i < s.length; i++) { const m = a + ws[i] / 2 / R; c.save(); c.translate(cx + R * Math.cos(m), cy + R * Math.sin(m)); c.rotate(m + Math.PI / 2); c.fillText(s[i], 0, 0); c.restore(); a += ws[i] / R; }
+  c.restore();
+}
+// car-body decal (1024): point-symmetric green/red stripe livery with gold pinstripes (no text)
+function decalXmas(c, W, H) {
+  c.save(); c.scale(W / 1024, H / 1024);
+  const stripe = (cy, h, kind) => {
+    const y = cy - h / 2;
+    if (kind === 'green') { xGreen(c, 0, y, 1024, h); c.fillStyle = GOLDHI; c.fillRect(0, y, 1024, 6); c.fillRect(0, y + h - 6, 1024, 6); }
+    else if (kind === 'red') { xRed(c, 0, y, 1024, h); }
+    else { xGold(c, 0, y, 1024, h); }
+  };
+  stripe(512, 72, 'green');  // centre band
+  stripe(300, 32, 'red');    // upper accent
+  stripe(724, 32, 'red');    // lower accent (mirror)
+  stripe(362, 8, 'gold');    // thin gold pinstripes, symmetric pair
+  stripe(662, 8, 'gold');
+  c.restore();
+}
+// window film (glass 128): art in the top band (window UV y 0–72), red-to-green tint, RAYCITY PG / MERRY XMAS
+function glassXmas(c, W, H) {
+  c.save(); c.scale(W / 128, H / 128);
+  c.fillStyle = '#000000'; c.fillRect(0, 0, 128, 128);
+  const g = c.createLinearGradient(0, 0, 128, 72); g.addColorStop(0, '#e8283f'); g.addColorStop(0.5, '#0f7a3a'); g.addColorStop(1, '#063d1c'); c.fillStyle = g; c.fillRect(0, 0, 128, 72);
+  text(c, 'RAYCITY', 64, 22, 28, 900, 120, WHITE, { italic: true, stroke: [XDARK, 4] });
+  text(c, 'PG', 28, 52, 22, 900, 24, GOLDHI, { italic: true, stroke: [XDARK, 4] });
+  text(c, 'MERRY XMAS', 84, 52, 17, 900, 84, GOLDHI, { italic: true, stroke: [XDARK, 4] });
+  c.restore();
+}
+// the long roof sign (lamp taxi_round, 128 × 128), Christmas colours: red rim and top, green board with gold text
+function roofSignXmas(c, W, H) {
+  c.save(); c.scale(W / 128, H / 128);
+  xRed(c, 0, 0, 118, 52);
+  blueGround(c, 0, 52, 128, 76);
+  c.fillStyle = WHITE; c.fillRect(2, 52, 9, 76); c.fillRect(117, 52, 10, 76);
+  c.save(); c.translate(12, 58); c.scale(104 / 700, 46 / 110);
+  c.fillStyle = GOLDC[0]; rr(c, 8, 8, 104, 94, 14); c.fill(); text(c, 'XMAS', 60, 58, 60, 900, 92, XG[1]);
+  text(c, 'RAYCITY PG', 410, 58, 84, 900, 540, WHITE);
+  c.restore(); c.restore();
+}
+// a 64 px decal icon for the Christmas set: star badge over RAYCITY on a dark rounded tile
+window.badgeXmasIcon = async (size) => {
+  await document.fonts.load(FONT(900, 40, true));
+  const cv = document.createElement('canvas'); cv.width = cv.height = size; const c = cv.getContext('2d'); const k = size / 64;
+  c.fillStyle = '#17060e'; rr(c, 2 * k, 2 * k, 60 * k, 60 * k, 8 * k); c.fill();
+  badgeXmas(c, 8 * k, 9 * k, 32 * k); text(c, 'RAYCITY', 46 * k, 22 * k, 10 * k, 900, 32 * k, WHITE); text(c, 'XMAS', 46 * k, 36 * k, 9 * k, 900, 32 * k, GOLDHI);
+  return cv.toDataURL('image/png');
+};
+
 // ===== ป้ายกราฟิกไทยสมจริง "รวย 999" — ท้องฟ้าพระอาทิตย์ตก + สกายไลน์กรุงเทพ, เลขดำ, RAYCITY PG ล่าง =====
 // a Bangkok-style skyline silhouette along baseY (temples, prang, bridge pylons, buildings)
 function cityline(c, baseY, color, s) {
@@ -386,7 +488,7 @@ window.paint = async (kind, W, H, base) => {
   await document.fonts.load('700 40px Loma').catch(() => {});
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d', { willReadFrequently: true });
   if (base) c.putImageData(new ImageData(unb64(base), W, H), 0, 0);
-  ({ plate, plateLion, roofSign, te37, te37gold, te37krathong, decal, decalSym, decalStripe, glass, plate1m, te37_1m, decal1m, glass1m, plateRich999 })[kind](c, W, H);
+  ({ plate, plateLion, roofSign, te37, te37gold, te37krathong, decal, decalSym, decalStripe, glass, plate1m, te37_1m, decal1m, glass1m, plateRich999, plateXmas, te37Xmas, decalXmas, glassXmas, roofSignXmas })[kind](c, W, H);
   return b64(c.getImageData(0, 0, W, H).data);
 };
 // a film icon: the art band drawn straight into a square, like the game's glass icons

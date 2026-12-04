@@ -34,6 +34,12 @@ export const PARTS = [
   { type: 'wheel', name: 'pg_1m', mesh: 'rbrc_wolk_te37w', tex: 'common_wheel_pg_1m', paint: 'te37_1m', base: 'rbrc_te37w_white', slot: [0, 0.75, 0.25], view: [-1.7, 0.35, 0.55], wide: true, flatAlpha: [[112, 212, 250, 243]] },
   { type: 'decalinfo', name: 'pg_1m', tex: 'decel_pg_1m', paint: 'decal1m', like: 'decel_rbrc_gp_2022', decal: true, icon: 'badge1m', xml: "<?xml version='1.0' encoding='UTF-16'?>\r\n<part>\r\n\t<color>\r\n\t\t<custom>no</custom>\r\n\t</color>\r\n</part>" },
   { type: 'glass', name: 'pg_1m', tex: 'common_glass_pg_1m', paint: 'glass1m', like: 'common_glass_rbrc_gp_2022', icon: 'film' },
+  // the "Merry Xmas" set (red / green / gold) — same parts as the 1-month set: lamp (roof sign), plate, wheel + wide, decal, film
+  { type: 'plate', name: 'pg_xmas', tex: 'common_plate_pg_xmas', paint: 'plateXmas', size: [256, 128], like: 'common_plate_default' },
+  { type: 'lamp', name: 'pg_xmas', mesh: 'taxi_round', tex: 'common_lamp_pg_xmas', paint: 'roofSignXmas', base: 'taxi_round', slot: [0, 0.375, 0.125], view: [0.8, 0.5, 1.6] },
+  { type: 'wheel', name: 'pg_xmas', mesh: 'rbrc_wolk_te37w', tex: 'common_wheel_pg_xmas', paint: 'te37Xmas', base: 'rbrc_te37w_white', slot: [0, 0.75, 0.25], view: [-1.7, 0.35, 0.55], wide: true, flatAlpha: [[112, 212, 250, 243]] },
+  { type: 'decalinfo', name: 'pg_xmas', tex: 'decel_pg_xmas', paint: 'decalXmas', like: 'decel_rbrc_gp_2022', decal: true, icon: 'badgeXmas', xml: "<?xml version='1.0' encoding='UTF-16'?>\r\n<part>\r\n\t<color>\r\n\t\t<custom>no</custom>\r\n\t</color>\r\n</part>" },
+  { type: 'glass', name: 'pg_xmas', tex: 'common_glass_pg_xmas', paint: 'glassXmas', like: 'common_glass_rbrc_gp_2022', icon: 'film' },
   // premium auction-style plate "รวย 999" (gold / lucky red)
   { type: 'plate', name: 'pg_rich999', tex: 'common_plate_pg_rich999', paint: 'plateRich999', size: [256, 128], like: 'common_plate_default' },
 ];
@@ -99,6 +105,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       // icons (and a bigger look for the preview)
       const shot = async (mesh, size) => (p.icon === 'badge' ? pg.evaluate((s) => window.badgeIcon(s), size)
         : p.icon === 'badge1m' ? pg.evaluate((s) => window.badge1mIcon(s), size)
+        : p.icon === 'badgeXmas' ? pg.evaluate((s) => window.badgeXmasIcon(s), size)
         : p.icon === 'film' ? pg.evaluate((o) => window.filmIcon(o.tex, o.w, o.h, o.size), { tex: rgba.toString('base64'), w, h, size })
           : mesh ? pg.evaluate((o) => window.render(o), { mesh: [...fs.readFileSync(path.join(dir, `${mesh}_2.0m`))], tex: rgba.toString('base64'), w, h, slot: p.slot, view: p.view, size, glow: size <= 64 })
             : pg.evaluate((o) => window.flat(o), { tex: rgba.toString('base64'), w, h, size }));
